@@ -1,7 +1,7 @@
 /**
  * Summary Cards Component
  *
- * Displays key metrics in a card grid layout
+ * Displays key metrics in a card grid layout.
  */
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,9 +21,6 @@ interface SummaryCardsProps {
   loading?: boolean;
 }
 
-/**
- * Get status color for service status badge
- */
 function getStatusColor(status: DashboardSummary["serviceStatus"]): string {
   switch (status) {
     case "healthy":
@@ -37,16 +34,10 @@ function getStatusColor(status: DashboardSummary["serviceStatus"]): string {
   }
 }
 
-/**
- * Get status label
- */
 function getStatusLabel(status: DashboardSummary["serviceStatus"]): string {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
-/**
- * Metric card component for reusability
- */
 interface MetricCardComponentProps {
   title: string;
   value: string | number | null;
@@ -62,6 +53,8 @@ function MetricCard({
   icon,
   loading,
 }: MetricCardComponentProps) {
+  const displayValue = value ?? "N/A";
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -73,8 +66,10 @@ function MetricCard({
           <div className="h-8 w-20 bg-gray-200 rounded animate-pulse" />
         ) : (
           <div className="text-2xl font-bold">
-            {value === null ? "—" : value}
-            {unit && <span className="text-sm font-normal ml-1">{unit}</span>}
+            {displayValue}
+            {unit && value !== null && (
+              <span className="text-sm font-normal ml-1">{unit}</span>
+            )}
           </div>
         )}
       </CardContent>
@@ -86,7 +81,6 @@ export function SummaryCards({ summary, loading }: SummaryCardsProps) {
   return (
     <div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* Total Users */}
         <MetricCard
           title="Total Users"
           value={summary.totalUsers}
@@ -94,7 +88,6 @@ export function SummaryCards({ summary, loading }: SummaryCardsProps) {
           loading={loading}
         />
 
-        {/* Active Today */}
         <MetricCard
           title="Active Today"
           value={summary.activeToday}
@@ -102,7 +95,6 @@ export function SummaryCards({ summary, loading }: SummaryCardsProps) {
           loading={loading}
         />
 
-        {/* Signup Today */}
         <MetricCard
           title="Signup Today"
           value={summary.signupToday}
@@ -110,36 +102,31 @@ export function SummaryCards({ summary, loading }: SummaryCardsProps) {
           loading={loading}
         />
 
-        {/* API Key Claims */}
         <MetricCard
           title="API Keys Claimed"
-          value={summary.totalApiKeyClaims ?? "—"}
+          value={summary.totalApiKeyClaims}
           icon={<Key className="h-4 w-4" />}
           loading={loading}
         />
       </div>
 
-      {/* Infrastructure Metrics */}
       <div className="grid gap-4 md:grid-cols-3 mt-4">
-        {/* CPU Usage */}
         <MetricCard
           title="CPU Usage"
-          value={summary.cpuUsagePercent ?? "—"}
+          value={summary.cpuUsagePercent}
           unit="%"
           icon={<Cpu className="h-4 w-4" />}
           loading={loading}
         />
 
-        {/* Memory Usage */}
         <MetricCard
           title="Memory Usage"
-          value={summary.memoryUsagePercent ?? "—"}
+          value={summary.memoryUsagePercent}
           unit="%"
           icon={<HardDrive className="h-4 w-4" />}
           loading={loading}
         />
 
-        {/* Service Status */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Service Status</CardTitle>

@@ -87,7 +87,7 @@ export default function DashboardPage() {
             Monitoring Dashboard
           </h1>
           <p className="text-gray-600 mt-1">
-            Real-time monitoring of Nortflank infrastructure and application metrics
+            Frontend preview for infrastructure and user metrics using mock data
           </p>
           <div className="flex items-center justify-between mt-4">
             <p className="text-sm text-gray-500">
