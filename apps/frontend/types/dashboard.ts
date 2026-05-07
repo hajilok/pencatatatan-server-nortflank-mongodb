@@ -1,9 +1,14 @@
 /**
- * Dashboard Summary - Main metrics data structure
- * This type will be used for API integration in the future
+ * Dashboard Data Types
+ * 
+ * These interfaces define the contract for dashboard data.
+ * They are designed to be easily replaced with real API responses
+ * when the backend integration is ready.
  */
-export type ServiceStatus = "healthy" | "warning" | "down" | "unknown";
 
+/**
+ * Summary metrics for the dashboard
+ */
 export interface DashboardSummary {
   totalUsers: number;
   activeToday: number;
@@ -11,48 +16,54 @@ export interface DashboardSummary {
   totalApiKeyClaims: number | null;
   cpuUsagePercent: number | null;
   memoryUsagePercent: number | null;
-  serviceStatus: ServiceStatus;
+  serviceStatus: "healthy" | "warning" | "down" | "unknown";
 }
 
 /**
- * Chart Data - For CPU/RAM historical data
- * Represents metrics over time (hourly)
+ * Data point for historical metrics (CPU, RAM, etc.)
  */
 export interface ChartDataPoint {
-  timestamp: string; // ISO string or formatted time
-  cpu: number; // percentage 0-100
-  memory: number; // percentage 0-100
+  timestamp: string;
+  time: string;
+  cpu: number;
+  memory: number;
 }
 
 /**
- * User Data - For recent users table
+ * User record for recent signups table
  */
 export interface User {
   id: string;
   email: string;
   name: string;
-  signupDate: string; // ISO string
+  signupDate: string;
   status: "active" | "inactive";
 }
 
 /**
- * Dashboard Page Data - Complete dashboard state
+ * Complete dashboard data response
  */
 export interface DashboardData {
   summary: DashboardSummary;
   chartData: ChartDataPoint[];
   recentUsers: User[];
-  lastUpdated: string; // ISO string
+  lastUpdated: string;
 }
 
 /**
- * API Response types for future backend integration
+ * Status badge type
  */
-export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: {
-    code: string;
-    message: string;
-  };
+export type StatusType = "healthy" | "warning" | "down" | "unknown";
+
+/**
+ * Card metric configuration for reusability
+ */
+export interface MetricCardConfig {
+  title: string;
+  value: string | number | null;
+  unit?: string;
+  icon: React.ReactNode;
+  status?: StatusType;
+  loading?: boolean;
+  error?: boolean;
 }

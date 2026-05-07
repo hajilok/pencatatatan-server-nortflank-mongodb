@@ -1,122 +1,163 @@
-"use client";
+/**
+ * Summary Cards Component
+ *
+ * Displays key metrics in a card grid layout
+ */
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { DashboardSummary } from "@/types/dashboard";
 import {
   Users,
-  TrendingUp,
-  LogIn,
+  UserPlus,
   Key,
   Cpu,
-  BarChart3,
+  HardDrive,
+  Activity,
 } from "lucide-react";
 
-interface MetricCardProps {
-  title: string;
-  value: string | number;
-  icon: React.ReactNode;
-  trend?: {
-    value: number;
-    label: string;
-    isPositive: boolean;
-  };
-  unit?: string;
+interface SummaryCardsProps {
+  summary: DashboardSummary;
+  loading?: boolean;
 }
 
-export function MetricCard({
+/**
+ * Get status color for service status badge
+ */
+function getStatusColor(status: DashboardSummary["serviceStatus"]): string {
+  switch (status) {
+    case "healthy":
+      return "bg-green-100 text-green-800";
+    case "warning":
+      return "bg-yellow-100 text-yellow-800";
+    case "down":
+      return "bg-red-100 text-red-800";
+    default:
+      return "bg-gray-100 text-gray-800";
+  }
+}
+
+/**
+ * Get status label
+ */
+function getStatusLabel(status: DashboardSummary["serviceStatus"]): string {
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+/**
+ * Metric card component for reusability
+ */
+interface MetricCardComponentProps {
+  title: string;
+  value: string | number | null;
+  unit?: string;
+  icon: React.ReactNode;
+  loading?: boolean;
+}
+
+function MetricCard({
   title,
   value,
+  unit,
   icon,
-  trend,
-  unit = "",
-}: MetricCardProps) {
+  loading,
+}: MetricCardComponentProps) {
   return (
-    <Card className="hover:shadow-lg transition-shadow">
+    <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {title}
-        </CardTitle>
-        <div className="h-8 w-8 text-muted-foreground">{icon}</div>
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <div className="text-gray-500">{icon}</div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">
-          {value}
-          {unit && <span className="text-lg ml-1">{unit}</span>}
-        </div>
-        {trend && (
-          <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
-            <span
-              className={trend.isPositive ? "text-green-600" : "text-red-600"}
-            >
-              {trend.isPositive ? "+" : "-"}
-              {trend.value}%
-            </span>
-            <span>{trend.label}</span>
-          </p>
+        {loading ? (
+          <div className="h-8 w-20 bg-gray-200 rounded animate-pulse" />
+        ) : (
+          <div className="text-2xl font-bold">
+            {value === null ? "—" : value}
+            {unit && <span className="text-sm font-normal ml-1">{unit}</span>}
+          </div>
         )}
       </CardContent>
     </Card>
   );
 }
 
-interface SummaryCardsProps {
-  totalUsers: number;
-  activeToday: number;
-  signupToday: number;
-  totalApiKeyClaims: number | null;
-  cpuUsagePercent: number | null;
-  memoryUsagePercent: number | null;
-}
-
-export function SummaryCards({
-  totalUsers,
-  activeToday,
-  signupToday,
-  totalApiKeyClaims,
-  cpuUsagePercent,
-  memoryUsagePercent,
-}: SummaryCardsProps) {
+export function SummaryCards({ summary, loading }: SummaryCardsProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-      <MetricCard
-        title="Total Users"
-        value={totalUsers.toLocaleString()}
-        icon={<Users className="w-full h-full" />}
-        trend={{ value: 12, label: "this month", isPositive: true }}
-      />
+    <div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {/* Total Users */}
+        <MetricCard
+          title="Total Users"
+          value={summary.totalUsers}
+          icon={<Users className="h-4 w-4" />}
+          loading={loading}
+        />
 
-      <MetricCard
-        title="Active Today"
-        value={activeToday}
-        icon={<TrendingUp className="w-full h-full" />}
-        trend={{ value: 8, label: "vs yesterday", isPositive: true }}
-      />
+        {/* Active Today */}
+        <MetricCard
+          title="Active Today"
+          value={summary.activeToday}
+          icon={<Activity className="h-4 w-4" />}
+          loading={loading}
+        />
 
-      <MetricCard
-        title="Signup Today"
-        value={signupToday}
-        icon={<LogIn className="w-full h-full" />}
-        trend={{ value: 3, label: "vs yesterday", isPositive: true }}
-      />
+        {/* Signup Today */}
+        <MetricCard
+          title="Signup Today"
+          value={summary.signupToday}
+          icon={<UserPlus className="h-4 w-4" />}
+          loading={loading}
+        />
 
-      <MetricCard
-        title="API Key Claims"
-        value={totalApiKeyClaims ?? "N/A"}
-        icon={<Key className="w-full h-full" />}
-      />
+        {/* API Key Claims */}
+        <MetricCard
+          title="API Keys Claimed"
+          value={summary.totalApiKeyClaims ?? "—"}
+          icon={<Key className="h-4 w-4" />}
+          loading={loading}
+        />
+      </div>
 
-      <MetricCard
-        title="CPU Usage"
-        value={cpuUsagePercent ?? "N/A"}
-        unit="%"
-        icon={<Cpu className="w-full h-full" />}
-      />
+      {/* Infrastructure Metrics */}
+      <div className="grid gap-4 md:grid-cols-3 mt-4">
+        {/* CPU Usage */}
+        <MetricCard
+          title="CPU Usage"
+          value={summary.cpuUsagePercent ?? "—"}
+          unit="%"
+          icon={<Cpu className="h-4 w-4" />}
+          loading={loading}
+        />
 
-      <MetricCard
-        title="Memory Usage"
-        value={memoryUsagePercent ?? "N/A"}
-        unit="%"
-        icon={<BarChart3 className="w-full h-full" />}
-      />
+        {/* Memory Usage */}
+        <MetricCard
+          title="Memory Usage"
+          value={summary.memoryUsagePercent ?? "—"}
+          unit="%"
+          icon={<HardDrive className="h-4 w-4" />}
+          loading={loading}
+        />
+
+        {/* Service Status */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Service Status</CardTitle>
+            <Activity className="h-4 w-4 text-gray-500" />
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <div className="h-8 w-24 bg-gray-200 rounded animate-pulse" />
+            ) : (
+              <Badge
+                className={`${getStatusColor(summary.serviceStatus)} border-0`}
+              >
+                {getStatusLabel(summary.serviceStatus)}
+              </Badge>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

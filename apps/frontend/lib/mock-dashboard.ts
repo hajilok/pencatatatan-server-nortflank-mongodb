@@ -1,49 +1,30 @@
+/**
+ * Mock Dashboard Data
+ * 
+ * This file contains mock data for development and testing.
+ * In production, these functions will be replaced with real API calls
+ * to the backend, MongoDB, and Northflank API.
+ */
+
 import { DashboardData, ChartDataPoint, User } from "@/types/dashboard";
 
 /**
  * Generate mock chart data for the last 24 hours
- * Returns hourly data points
  */
-function generateMockChartData(): ChartDataPoint[] {
-  const now = new Date();
+function generateChartData(): ChartDataPoint[] {
   const data: ChartDataPoint[] = [];
+  const now = new Date();
 
-  // Generate 24 hourly data points
   for (let i = 23; i >= 0; i--) {
     const time = new Date(now.getTime() - i * 60 * 60 * 1000);
-    const hour = time.getHours();
-
-    // Generate realistic-looking CPU and memory usage
-    // Higher usage during business hours
-    const baselineCpu = 20 + Math.random() * 20;
-    const baselineMemory = 40 + Math.random() * 20;
-
-    const cpuVariation = hour >= 9 && hour <= 17 ? 30 : 10; // Business hours have more variation
-    const memoryVariation = hour >= 9 && hour <= 17 ? 20 : 10;
-
-    const cpu = Math.min(
-      100,
-      Math.max(
-        5,
-        baselineCpu + (Math.random() - 0.5) * cpuVariation
-      )
-    );
-    const memory = Math.min(
-      100,
-      Math.max(
-        10,
-        baselineMemory + (Math.random() - 0.5) * memoryVariation
-      )
-    );
+    const hour = time.getHours().toString().padStart(2, "0");
+    const minute = time.getMinutes().toString().padStart(2, "0");
 
     data.push({
-      timestamp: time.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      }),
-      cpu: Math.round(cpu * 10) / 10,
-      memory: Math.round(memory * 10) / 10,
+      timestamp: time.toISOString(),
+      time: `${hour}:${minute}`,
+      cpu: Math.floor(Math.random() * 40 + 20), // 20-60%
+      memory: Math.floor(Math.random() * 35 + 35), // 35-70%
     });
   }
 
@@ -52,76 +33,108 @@ function generateMockChartData(): ChartDataPoint[] {
 
 /**
  * Generate mock recent users data
- * Returns max 10 users
  */
-function generateMockUsers(): User[] {
-  const names = [
-    "John Doe",
-    "Jane Smith",
-    "Michael Johnson",
-    "Sarah Williams",
-    "Robert Brown",
-    "Emily Davis",
-    "David Wilson",
-    "Lisa Anderson",
-    "James Martinez",
-    "Jennifer Taylor",
+function generateRecentUsers(): User[] {
+  const firstNames = [
+    "John",
+    "Jane",
+    "Michael",
+    "Sarah",
+    "David",
+    "Emma",
+    "Robert",
+    "Lisa",
+    "James",
+    "Maria",
+  ];
+  const lastNames = [
+    "Smith",
+    "Johnson",
+    "Williams",
+    "Brown",
+    "Jones",
+    "Garcia",
+    "Miller",
+    "Davis",
+    "Rodriguez",
+    "Martinez",
   ];
 
-  const users: User[] = names.map((name, index) => {
-    const signupDate = new Date();
-    signupDate.setDate(signupDate.getDate() - Math.floor(Math.random() * 30));
+  const users: User[] = [];
+  const now = new Date();
 
-    return {
-      id: `user_${index + 1}`,
-      name,
-      email: `${name.toLowerCase().replace(" ", ".")}@example.com`,
-      signupDate: signupDate.toISOString(),
-      status: Math.random() > 0.3 ? "active" : "inactive",
-    };
-  });
+  for (let i = 0; i < 10; i++) {
+    const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+    const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+    const signupDate = new Date(
+      now.getTime() - Math.random() * 24 * 60 * 60 * 1000
+    );
+
+    users.push({
+      id: `user_${i + 1}`,
+      email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${i}@example.com`,
+      name: `${firstName} ${lastName}`,
+      signupDate: signupDate.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      status: Math.random() > 0.2 ? "active" : "inactive",
+    });
+  }
 
   return users;
 }
 
 /**
- * Mock dashboard data
- * This data will be replaced with real API calls when backend is ready
+ * Mock dashboard summary
  */
-export const mockDashboardData: DashboardData = {
-  summary: {
-    totalUsers: 1250,
-    activeToday: 342,
-    signupToday: 28,
-    totalApiKeyClaims: null, // Will be filled when data is available
-    cpuUsagePercent: 45,
-    memoryUsagePercent: 62,
-    serviceStatus: "healthy",
-  },
-  chartData: generateMockChartData(),
-  recentUsers: generateMockUsers(),
-  lastUpdated: new Date().toISOString(),
+const mockDashboardSummary = {
+  totalUsers: 1542,
+  activeToday: 287,
+  signupToday: 34,
+  totalApiKeyClaims: 156,
+  cpuUsagePercent: 42,
+  memoryUsagePercent: 58,
+  serviceStatus: "healthy" as const,
 };
 
 /**
- * Simulate fetching dashboard data
- * This function structure allows easy replacement with real API call
+ * Fetch dashboard data with mock data
+ * Simulates network delay for realistic UX testing
  *
- * Future: Replace this with actual API call
- * const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/api/dashboard`);
+ * This function will be replaced with actual API calls when backend is ready:
+ * ```
+ * export async function fetchDashboardData(): Promise<DashboardData> {
+ *   const response = await fetch(
+ *     `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/dashboard`
+ *   );
+ *   if (!response.ok) throw new Error('Failed to fetch dashboard data');
+ *   return response.json();
+ * }
+ * ```
  */
 export async function fetchDashboardData(): Promise<DashboardData> {
-  // Simulate network delay
+  // Simulate network delay (500ms)
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  return mockDashboardData;
+  const chartData = generateChartData();
+  const recentUsers = generateRecentUsers();
+
+  return {
+    summary: mockDashboardSummary,
+    chartData,
+    recentUsers,
+    lastUpdated: new Date().toISOString(),
+  };
 }
 
 /**
- * Simulate fetching with error state
- * Useful for testing error handling UI
+ * Fetch dashboard data with potential error
+ * Used for testing error states
  */
 export async function fetchDashboardDataWithError(): Promise<DashboardData> {
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await new Promise((resolve) => setTimeout(resolve, 800));
   throw new Error("Failed to fetch dashboard data");
 }

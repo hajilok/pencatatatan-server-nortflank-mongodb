@@ -1,6 +1,10 @@
-"use client";
+/**
+ * Recent Users Table Component
+ *
+ * Displays recently signed up users in a table format
+ */
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -11,112 +15,89 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { User } from "@/types/dashboard";
-import { Mail, Calendar } from "lucide-react";
 
 interface RecentUsersTableProps {
   users: User[];
-  title?: string;
-  description?: string;
+  loading?: boolean;
 }
 
-function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+/**
+ * Get status badge color
+ */
+function getStatusBadgeColor(status: User["status"]): string {
+  return status === "active"
+    ? "bg-green-100 text-green-800"
+    : "bg-gray-100 text-gray-800";
 }
 
-function getTimeAgo(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+export function RecentUsersTable({ users, loading }: RecentUsersTableProps) {
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Signups</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            {[...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="h-12 bg-gray-100 rounded animate-pulse"
+              />
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
-  if (seconds < 60) return "Just now";
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-
-  const days = Math.floor(seconds / 86400);
-  return `${days}d ago`;
-}
-
-export function RecentUsersTable({
-  users,
-  title = "Recent Signups",
-  description = "Latest users who signed up",
-}: RecentUsersTableProps) {
-  const displayUsers = users.slice(0, 10); // Show max 10 users
+  if (!users || users.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Signups</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-40 flex items-center justify-center text-gray-500">
+            No recent signups
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
-    <Card className="col-span-1 md:col-span-2 lg:col-span-4">
+    <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>Recent Signups</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="rounded-md border overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Signup Date</TableHead>
-                <TableHead>Status</TableHead>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Signup Date</TableHead>
+              <TableHead>Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {users.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell className="font-medium">{user.name}</TableCell>
+                <TableCell className="text-gray-600">{user.email}</TableCell>
+                <TableCell className="text-gray-600">{user.signupDate}</TableCell>
+                <TableCell>
+                  <Badge
+                    className={`${getStatusBadgeColor(user.status)} border-0`}
+                  >
+                    {user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                  </Badge>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {displayUsers.length > 0 ? (
-                displayUsers.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.name}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <Mail className="w-4 h-4" />
-                        <span className="hidden sm:inline">{user.email}</span>
-                        <span className="sm:hidden truncate max-w-[100px]">
-                          {user.email.split("@")[0]}...
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      <div className="flex items-center gap-2 whitespace-nowrap">
-                        <Calendar className="w-4 h-4" />
-                        <span className="hidden sm:inline">
-                          {formatDate(user.signupDate)}
-                        </span>
-                        <span className="sm:hidden text-xs">
-                          {getTimeAgo(user.signupDate)}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          user.status === "active" ? "default" : "secondary"
-                        }
-                        className={
-                          user.status === "active"
-                            ? "bg-green-600 hover:bg-green-700"
-                            : ""
-                        }
-                      >
-                        {user.status.charAt(0).toUpperCase() +
-                          user.status.slice(1)}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
-                    No users found
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+            ))}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );

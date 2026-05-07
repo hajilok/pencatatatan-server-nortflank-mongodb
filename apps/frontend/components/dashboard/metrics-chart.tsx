@@ -1,95 +1,104 @@
-"use client";
+/**
+ * Metrics Chart Component
+ *
+ * Displays CPU and Memory usage over 24 hours using Recharts
+ */
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartDataPoint } from "@/types/dashboard";
 import {
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   Legend,
   ResponsiveContainer,
-  ComposedChart,
-  Line,
 } from "recharts";
 
 interface MetricsChartProps {
   data: ChartDataPoint[];
-  title?: string;
-  description?: string;
+  loading?: boolean;
 }
 
-export function MetricsChart({
-  data,
-  title = "CPU & Memory Usage (24 Hours)",
-  description = "Real-time monitoring of system resources",
-}: MetricsChartProps) {
+export function MetricsChart({ data, loading }: MetricsChartProps) {
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>24-Hour Resource Usage</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-80 bg-gray-100 rounded animate-pulse" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>24-Hour Resource Usage</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-80 flex items-center justify-center text-gray-500">
+            No data available
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
-    <Card className="col-span-1 md:col-span-2 lg:col-span-4">
+    <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
+        <CardTitle>24-Hour Resource Usage</CardTitle>
       </CardHeader>
-      <CardContent className="pt-2">
+      <CardContent>
         <ResponsiveContainer width="100%" height={300}>
-          <ComposedChart data={data} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
+          <LineChart data={data} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis
-              dataKey="timestamp"
-              fontSize={12}
-              tickLine={false}
-              axisLine={false}
+              dataKey="time"
+              stroke="#888888"
+              style={{ fontSize: "12px" }}
             />
             <YAxis
-              fontSize={12}
-              tickLine={false}
-              axisLine={false}
+              stroke="#888888"
+              style={{ fontSize: "12px" }}
               domain={[0, 100]}
-              label={{ value: "Percentage (%)", angle: -90, position: "insideLeft" }}
+              label={{ value: "Usage %", angle: -90, position: "insideLeft" }}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "rgba(0, 0, 0, 0.8)",
-                border: "none",
+                backgroundColor: "#ffffff",
+                border: "1px solid #ccc",
                 borderRadius: "8px",
-                padding: "12px",
               }}
-              formatter={(value) => {
-                if (typeof value === "number") {
-                  return [`${value.toFixed(1)}%`, ""];
-                }
-                return value;
-              }}
-              labelStyle={{ color: "#fff" }}
-              cursor={{ strokeDasharray: "3 3" }}
+              formatter={(value) => [`${value}%`, ""]}
             />
-            <Legend
-              wrapperStyle={{ paddingTop: "20px" }}
-              formatter={(value) => {
-                if (value === "cpu") return "CPU Usage";
-                if (value === "memory") return "Memory Usage";
-                return value;
-              }}
-            />
+            <Legend />
             <Line
               type="monotone"
               dataKey="cpu"
-              stroke="#ef4444"
-              strokeWidth={2}
-              dot={false}
+              stroke="#3b82f6"
               name="CPU"
-              isAnimationActive={true}
+              dot={false}
+              strokeWidth={2}
+              isAnimationActive={false}
             />
             <Line
               type="monotone"
               dataKey="memory"
-              stroke="#3b82f6"
-              strokeWidth={2}
-              dot={false}
+              stroke="#ef4444"
               name="Memory"
-              isAnimationActive={true}
+              dot={false}
+              strokeWidth={2}
+              isAnimationActive={false}
             />
-          </ComposedChart>
+          </LineChart>
         </ResponsiveContainer>
       </CardContent>
     </Card>

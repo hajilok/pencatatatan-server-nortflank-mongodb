@@ -1,82 +1,115 @@
 # Nortflank Monitoring Dashboard - Frontend
 
-A modern, real-time monitoring dashboard built with Next.js, TypeScript, Tailwind CSS, and shadcn/ui for monitoring Nortflank infrastructure and application metrics.
+A modern monitoring dashboard built with **Next.js 15+**, **TypeScript**, **Tailwind CSS**, and **shadcn/ui** for tracking Nortflank infrastructure and application metrics.
 
-## 🎯 Quick Start
+## Features
 
-### Prerequisites
+### Dashboard Metrics
+- **Total Users** - Count of all registered users
+- **Active Today** - Users active in the last 24 hours
+- **Signup Today** - New user signups in the last 24 hours
+- **API Key Claims** - Total API keys claimed (when available)
+- **CPU Usage** - Current CPU usage percentage
+- **Memory Usage** - Current memory usage percentage
+- **Service Status** - Health status indicator (Healthy/Warning/Down)
 
-- Node.js 18+ (recommended: 20 LTS)
-- npm, yarn, pnpm, or bun
+### Visualizations
+- **24-Hour Resource Chart** - CPU and memory usage trends using Recharts
+- **Recent Signups Table** - List of the 10 most recent user signups
+- **Loading States** - Skeleton loading indicators during data fetch
+- **Error States** - User-friendly error messages with retry functionality
 
-### Installation
+## Tech Stack
 
-1. **Navigate to frontend directory**
+- **Framework**: [Next.js 15+](https://nextjs.org/) with App Router
+- **Language**: [TypeScript](https://www.typescriptlang.org/) (strict mode)
+- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **UI Components**: [shadcn/ui](https://ui.shadcn.com/)
+- **Charts**: [Recharts](https://recharts.org/)
+- **Icons**: [Lucide React](https://lucide.dev/)
 
-```bash
-cd apps/frontend
+## Project Structure
+
+```
+apps/frontend/
+├── app/                              # Next.js App Router
+│   ├── dashboard/
+│   │   └── page.tsx                 # Dashboard page
+│   ├── layout.tsx                   # Root layout with metadata
+│   ├── page.tsx                     # Root page (redirects to /dashboard)
+│   └── globals.css                  # Global Tailwind styles
+├── components/
+│   ├── dashboard/
+│   │   ├── summary-cards.tsx         # Metric cards component
+│   │   ├── metrics-chart.tsx         # CPU/Memory chart component
+│   │   ├── recent-users-table.tsx    # Recent users table component
+│   │   ├── dashboard-skeleton.tsx    # Loading state skeleton
+│   │   └── empty-error-state.tsx     # Empty and error state UI
+│   └── ui/                           # shadcn/ui components
+├── types/
+│   └── dashboard.ts                 # TypeScript interfaces for data contract
+├── lib/
+│   ├── mock-dashboard.ts            # Mock data generator
+│   └── utils.ts                     # Utility functions
+├── public/                           # Static assets
+├── package.json
+├── tsconfig.json                    # TypeScript configuration
+├── tailwind.config.ts               # Tailwind CSS configuration
+├── next.config.ts                   # Next.js configuration
+├── components.json                  # shadcn/ui configuration
+└── .env.example                     # Environment variables template
 ```
 
-2. **Install dependencies**
+## Prerequisites
+
+- **Node.js 18+** (recommended: 20 LTS)
+- **npm**, **yarn**, **pnpm**, or **bun** for package management
+
+## Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/hajilok/pencatatatan-server-nortflank-mongodb.git
+cd pencatatatan-server-nortflank-mongodb/apps/frontend
+```
+
+### 2. Install Dependencies
 
 ```bash
 npm install
+# or
+yarn install
+# or
+pnpm install
+# or
+bun install
 ```
 
-3. **Run development server**
+### 3. Set Environment Variables
+
+Create a `.env.local` file based on `.env.example`:
+
+```bash
+cp .env.example .env.local
+```
+
+Edit `.env.local` if you want to customize the app name or API base URL (for future backend integration).
+
+### 4. Run the Development Server
 
 ```bash
 npm run dev
 ```
 
-4. **Open in browser**
+The application will be available at [http://localhost:3000](http://localhost:3000).
 
-Navigate to [http://localhost:3000](http://localhost:3000)
+The app automatically redirects to `/dashboard` where you can see the monitoring dashboard with mock data.
 
-The dashboard will automatically load with mock data showing:
-- 6 summary cards (Users, CPU, Memory, etc.)
-- 24-hour CPU/Memory usage chart
-- Recent user signups table
-- Service health status indicator
-
-## 📚 Project Structure
-
-```
-apps/frontend/
-├── app/
-│   ├── dashboard/
-│   │   └── page.tsx              # Main dashboard page
-│   ├── layout.tsx                # Root layout with header/footer
-│   ├── page.tsx                  # Root redirect to /dashboard
-│   └── globals.css               # Global Tailwind styles
-├── components/
-│   ├── dashboard/
-│   │   ├── summary-cards.tsx         # Metric cards component
-│   │   ├── metrics-chart.tsx         # CPU/Memory chart
-│   │   ├── recent-users-table.tsx    # Users table
-│   │   ├── service-status-badge.tsx  # Status indicator
-│   │   ├── dashboard-skeleton.tsx    # Loading skeletons
-│   │   └── empty-error-state.tsx     # Error handling
-│   └── ui/                       # shadcn/ui components
-├── types/
-│   └── dashboard.ts              # TypeScript interfaces
-├── lib/
-│   ├── mock-dashboard.ts         # Mock data generator
-│   └── utils.ts                  # Utility functions
-├── public/                        # Static assets
-├── .env.example                  # Environment template
-├── next.config.ts                # Next.js configuration
-├── tailwind.config.ts            # Tailwind configuration
-├── tsconfig.json                 # TypeScript configuration
-└── package.json
-```
-
-## 🚀 Development
-
-### Available Commands
+## Available Scripts
 
 ```bash
-# Start development server
+# Development server with hot reload
 npm run dev
 
 # Build for production
@@ -88,92 +121,69 @@ npm start
 # Run ESLint
 npm run lint
 
-# Lint and fix issues
+# Run ESLint and fix issues
 npm run lint -- --fix
 ```
 
-### Development Notes
+## TypeScript Interfaces
 
-**Windows Users**: You might see a warning about `@next/swc-win32-x64-msvc` bindings. This is harmless - Next.js automatically falls back to WASM bindings which work perfectly. The dev server runs normally.
-
-```
-⚠ Attempted to load @next/swc-win32-x64-msvc... 
-  → This is OK, WASM bindings are being used instead
-✓ Ready in 359ms
-```
-
-## 📊 Features
-
-### Dashboard Metrics
-
-- **Total Users** - Count of all registered users
-- **Active Today** - Users active in the last 24 hours
-- **Signup Today** - New user signups
-- **API Key Claims** - (Coming soon)
-- **CPU Usage** - Current CPU usage percentage
-- **Memory Usage** - Current memory usage percentage
-- **Service Status** - Health indicator (Healthy/Warning/Down)
-
-### UI Components
-
-- 6 responsive summary cards with trends
-- 24-hour CPU & Memory usage chart (Recharts)
-- Recent users table (max 10 users)
-- Loading states with skeleton components
-- Error state with retry functionality
-- Empty state handling
-- Responsive design (mobile/tablet/desktop)
-
-## 🛠️ Tech Stack
-
-- **Framework**: Next.js 16 with App Router
-- **Language**: TypeScript (strict mode)
-- **Styling**: Tailwind CSS v4
-- **UI Components**: shadcn/ui
-- **Charts**: Recharts
-- **Icons**: Lucide React
-- **Linting**: ESLint
-
-## 📁 Configuration Files
-
-### `.env.example`
-
-Template for environment variables. Create `.env.local` for local development:
-
-```env
-NEXT_PUBLIC_APP_NAME="Nortflank Monitoring Dashboard"
-# Future: NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api
-```
-
-**Important**: Do not commit sensitive data. Use `.env.local` for local secrets.
-
-## 🔄 Mock Data
-
-The dashboard currently uses mock data from `lib/mock-dashboard.ts`:
+The project uses well-defined TypeScript interfaces for type safety. Key interfaces are defined in `types/dashboard.ts`:
 
 ```typescript
-// Generate 24-hour CPU/Memory metrics
-generateMockChartData()
+interface DashboardSummary {
+  totalUsers: number;
+  activeToday: number;
+  signupToday: number;
+  totalApiKeyClaims: number | null;
+  cpuUsagePercent: number | null;
+  memoryUsagePercent: number | null;
+  serviceStatus: "healthy" | "warning" | "down" | "unknown";
+}
 
-// Generate 10 sample users
-generateMockUsers()
+interface ChartDataPoint {
+  timestamp: string;
+  time: string;
+  cpu: number;
+  memory: number;
+}
 
-// Main dashboard data
-mockDashboardData
+interface User {
+  id: string;
+  email: string;
+  name: string;
+  signupDate: string;
+  status: "active" | "inactive";
+}
+
+interface DashboardData {
+  summary: DashboardSummary;
+  chartData: ChartDataPoint[];
+  recentUsers: User[];
+  lastUpdated: string;
+}
 ```
 
-### Replacing Mock Data with Real API
+## Mock Data
 
-When the backend is ready, update `lib/mock-dashboard.ts`:
+Currently, the dashboard uses mock data for development and testing. The `fetchDashboardData()` function in `lib/mock-dashboard.ts`:
+
+- Simulates a 500ms network delay
+- Generates 24-hour CPU/memory metrics with random data
+- Creates 10 sample user records
+- Can be easily replaced with real API calls
+
+### Replace Mock Data with Real API
+
+When the backend is ready, replace the mock data function:
 
 ```typescript
-// Current (mock)
+// Before (current - in lib/mock-dashboard.ts)
 export async function fetchDashboardData(): Promise<DashboardData> {
   await new Promise((resolve) => setTimeout(resolve, 500));
   return mockDashboardData;
 }
 
-// Future (real API)
+// After (future - with backend)
 export async function fetchDashboardData(): Promise<DashboardData> {
   const response = await fetch(
     `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/dashboard`
@@ -183,108 +193,212 @@ export async function fetchDashboardData(): Promise<DashboardData> {
 }
 ```
 
-## 📱 Responsive Design
+## Responsive Design
 
-The dashboard is fully responsive:
+The dashboard is fully responsive with optimizations for:
 
-- **Mobile** (320px - 640px) - Single column, stacked layouts
-- **Tablet** (641px - 1024px) - 2-3 column grids
-- **Desktop** (1025px+) - Full 6-column grid
+- **Mobile** (320px - 640px)
+- **Tablet** (641px - 1024px)
+- **Desktop** (1025px+)
 
 All components use Tailwind's responsive breakpoints (`sm:`, `md:`, `lg:`, `xl:`).
 
-## 🔐 Environment Variables
+## Environment Variables
 
-Create `.env.local` file in `apps/frontend/`:
+### `.env.example` (Template)
 
 ```bash
-# Frontend public variables (safe to expose)
+# Application name
 NEXT_PUBLIC_APP_NAME="Nortflank Monitoring Dashboard"
 
-# Future backend integration (uncomment when ready)
+# API Base URL (for future backend integration)
 # NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api
 ```
 
-**Security Note**: 
-- Only variables prefixed with `NEXT_PUBLIC_` are exposed to browser
-- Sensitive data (tokens, API keys) MUST NOT be in frontend
-- Use backend-only environment variables for secrets
+**Important Notes:**
+- Variables prefixed with `NEXT_PUBLIC_` are accessible in the browser
+- Do NOT expose sensitive data (API keys, tokens, connection strings) to the frontend
+- Backend-only secrets like `MONGODB_URI` and `NORTHFLANK_API_TOKEN` should never be added here
+- These should be stored in the backend `.env.local`
 
-## 🔗 Integration Roadmap
+## Future Backend Integration
 
-### Phase 1: Frontend Foundation ✅
-- Dashboard UI with mock data
-- TypeScript type definitions
-- Component library setup
-- Responsive design
+The frontend is prepared for seamless integration with the backend when ready.
 
-### Phase 2: Backend Integration (Upcoming)
-- Connect to MongoDB for user metrics
-- Integrate Northflank API for infrastructure data
-- Create API endpoints for dashboard
-- Real-time data fetching
+### Expected API Endpoint
 
-### Phase 3: Advanced Features (Future)
-- WebSocket for real-time updates
+The backend should provide a `/api/dashboard` endpoint that returns:
+
+```json
+{
+  "summary": {
+    "totalUsers": 1542,
+    "activeToday": 287,
+    "signupToday": 34,
+    "totalApiKeyClaims": 156,
+    "cpuUsagePercent": 42,
+    "memoryUsagePercent": 58,
+    "serviceStatus": "healthy"
+  },
+  "chartData": [
+    {
+      "timestamp": "2026-05-08T12:00:00Z",
+      "time": "12:00",
+      "cpu": 42,
+      "memory": 58
+    }
+    // ... more data points for 24 hours
+  ],
+  "recentUsers": [
+    {
+      "id": "user_1",
+      "email": "john.doe@example.com",
+      "name": "John Doe",
+      "signupDate": "May 8, 14:30",
+      "status": "active"
+    }
+    // ... up to 10 users
+  ],
+  "lastUpdated": "2026-05-08T14:35:00Z"
+}
+```
+
+### Integration Steps
+
+1. Update `NEXT_PUBLIC_API_BASE_URL` in `.env.local`
+2. Modify `lib/mock-dashboard.ts` to call the real API
+3. The dashboard components will work without any changes
+
+### Northflank API Reference
+- [Northflank API Documentation](https://northflank.com/docs/v1/api/introduction)
+
+### MongoDB Reference
+- [MongoDB Documentation](https://www.mongodb.com/docs/)
+- Database: `bai_farm`
+- Collections: `users` (and others)
+
+## Acceptance Criteria - Completed ✅
+
+- ✅ Next.js frontend runs locally with `npm run dev`
+- ✅ TypeScript with strict mode enabled
+- ✅ Tailwind CSS and shadcn/ui installed and configured
+- ✅ Dashboard has responsive layout (mobile/tablet/desktop)
+- ✅ Displays mock data for all key metrics
+- ✅ CPU/RAM chart with 24-hour historical data
+- ✅ Recent users table with 10 sample users
+- ✅ Loading states with skeleton components
+- ✅ Empty state and error state UI with retry functionality
+- ✅ TypeScript interfaces defined for future backend integration
+- ✅ `.env.example` created without sensitive data
+- ✅ ESLint configured and no errors
+- ✅ Production build succeeds without errors
+- ✅ No real MongoDB or Northflank API connections in this phase
+- ✅ No secrets or tokens exposed to frontend
+
+## Out of Scope (Current Phase)
+
+The following features are intentionally deferred for future development:
+
+- MongoDB real data integration
+- Northflank API real data integration
+- Authentication/Authorization (admin login)
+- Real-time WebSocket monitoring
 - Alerting and notifications
-- Advanced analytics
-- Admin authentication
+- Production deployment
+- Advanced analytics and reporting
+- Data write/update operations
 
-## 📚 Documentation & Resources
+## Troubleshooting
 
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Tailwind CSS Guide](https://tailwindcss.com/docs)
-- [shadcn/ui Components](https://ui.shadcn.com/)
-- [Recharts Docs](https://recharts.org/)
-- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+### Port Already in Use
 
-## 🐛 Troubleshooting
+If port 3000 is already in use:
 
-### Dev Server Won't Start
-
-**Issue**: Port 3000 already in use
 ```bash
-# Use different port
 npm run dev -- -p 3001
 ```
 
-**Issue**: Module not found errors
+### Build Errors
+
+Clear the `.next` cache and rebuild:
+
 ```bash
-# Clean and reinstall
-rm -rf node_modules package-lock.json
-npm install
+rm -rf .next
+npm run build
 ```
 
-### SWC Warning on Windows
+### Import Errors
 
-**Issue**: `Attempted to load @next/swc-win32-x64-msvc`
+Ensure you're running the dev server from the correct directory:
 
-This is a harmless warning. Next.js automatically uses WASM bindings instead.
-Development works normally - the warning can be safely ignored.
+```bash
+cd apps/frontend
+npm run dev
+```
 
-## 📄 License
+## Contributing
 
-Part of the Nortflank Monitoring Initiative.
+When contributing to the frontend:
 
-## 🤝 Contributing
-
-When contributing:
-
-1. Follow TypeScript strict mode
-2. Use Tailwind CSS for styling
+1. Follow TypeScript strict mode rules
+2. Use Tailwind CSS utility classes for styling
 3. Keep components small and focused
-4. Add proper error handling
-5. Update documentation
+4. Add proper error handling and loading states
+5. Test responsive design across all breakpoints
+6. Run `npm run lint` before committing
+7. Run `npm run build` to verify production build
 
-## 📞 Support
+## Documentation References
 
-For issues or questions:
-- Check this README first
-- Review code comments and types
-- Check GitHub Issues: https://github.com/hajilok/pencatatatan-server-nortflank-mongodb/issues
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Tailwind CSS with Next.js](https://tailwindcss.com/docs/installation/framework-guides/nextjs)
+- [shadcn/ui Installation](https://ui.shadcn.com/docs/installation/next)
+- [shadcn/ui Components](https://ui.shadcn.com/)
+- [Recharts Documentation](https://recharts.org/)
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- [Lucide Icons](https://lucide.dev/)
+
+## Support
+
+For issues, questions, or feature requests:
+
+1. Check [GitHub Issues](https://github.com/hajilok/pencatatatan-server-nortflank-mongodb/issues)
+2. Review the documentation in this README
+3. Check the `/lib/mock-dashboard.ts` to understand the data flow
+4. Review `/types/dashboard.ts` for data contracts
+
+## Getting Started Checklist
+
+- [ ] Clone the repository
+- [ ] Navigate to `apps/frontend`
+- [ ] Install dependencies: `npm install`
+- [ ] Copy `.env.example` to `.env.local`: `cp .env.example .env.local`
+- [ ] Run development server: `npm run dev`
+- [ ] Open [http://localhost:3000](http://localhost:3000) in your browser
+- [ ] Verify dashboard displays with mock data
+- [ ] Review component structure in `components/dashboard/`
+- [ ] Review data contract in `types/dashboard.ts`
+- [ ] Review mock data generator in `lib/mock-dashboard.ts`
+- [ ] Run `npm run lint` to check for any linting issues
+- [ ] Run `npm run build` to verify production build
+
+## Version History
+
+### v1.0.0 (May 8, 2026) - Frontend Foundation
+- Initial frontend setup with Next.js, TypeScript, Tailwind CSS, and shadcn/ui
+- Dashboard page with mock data
+- Summary cards for key metrics
+- 24-hour resource usage chart
+- Recent signups table
+- Loading, empty, and error states
+- Fully responsive design
+- Production build configuration
+- TypeScript interfaces for backend integration
 
 ---
 
-**Status**: ✅ Production-ready (frontend foundation)  
-**Last Updated**: May 8, 2026  
-**Version**: 1.0.0
+**Project Status**: Phase 1 - Frontend Foundation ✅ Complete
+
+**Next Phase**: Backend Integration (MongoDB & Northflank API)
+
+**Last Updated**: May 8, 2026
