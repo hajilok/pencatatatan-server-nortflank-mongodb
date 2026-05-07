@@ -41,9 +41,6 @@ export default function RootLayout({
                   </p>
                 </div>
               </div>
-              <div className="text-sm text-muted-foreground">
-                Last updated: {new Date().toLocaleTimeString()}
-              </div>
             </div>
           </header>
 
