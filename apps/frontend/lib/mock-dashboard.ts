@@ -8,6 +8,24 @@
 
 import { DashboardData, ChartDataPoint, User } from "@/types/dashboard";
 
+async function fetchDashboardDataFromApi(): Promise<DashboardData | null> {
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
+
+  if (!apiBaseUrl) {
+    return null;
+  }
+
+  const response = await fetch(`${apiBaseUrl}/dashboard`, {
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Backend API returned ${response.status}`);
+  }
+
+  return response.json();
+}
+
 /**
  * Generate mock chart data for the last 24 hours
  */
@@ -116,6 +134,12 @@ const mockDashboardSummary = {
  * ```
  */
 export async function fetchDashboardData(): Promise<DashboardData> {
+  const apiData = await fetchDashboardDataFromApi();
+
+  if (apiData) {
+    return apiData;
+  }
+
   // Simulate network delay (500ms)
   await new Promise((resolve) => setTimeout(resolve, 500));
 

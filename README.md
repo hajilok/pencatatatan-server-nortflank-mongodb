@@ -1,10 +1,10 @@
 # Nortflank Monitoring Dashboard
 
-Frontend dashboard untuk preview monitoring project Nortflank dan metrik user aplikasi. Phase saat ini hanya membuat fondasi frontend dengan mock data. Integrasi MongoDB dan Northflank akan dikerjakan di backend phase berikutnya.
+Dashboard monitoring project Nortflank dan metrik user aplikasi. Frontend tetap bisa memakai mock data, dan backend sekarang menyediakan API awal untuk membaca metrik MongoDB serta Northflank saat environment server sudah diisi.
 
 ## Current Status
 
-Phase 1: Frontend Foundation - complete after review fixes.
+Phase 2: Backend API integration foundation - in progress.
 
 Included:
 
@@ -16,14 +16,17 @@ Included:
 - Mock recent users table
 - Loading, empty, and error states
 - `.env.example` without backend secrets
+- Backend API in `apps/backend`
+- API response contract aligned with frontend `DashboardData`
+- MongoDB dashboard metrics from `bai_farm.users`
+- Northflank CPU, memory, and service status integration via server env
 
 Pending:
 
-- Backend API
-- MongoDB integration for `bai_farm.users`
-- Northflank API integration for CPU, memory, and service status
+- Confirm real MongoDB user schema field names
+- Confirm total API key claim source field or collection
+- Add production deployment config
 - Authentication
-- Production deployment
 
 ## Tech Stack
 
@@ -34,6 +37,8 @@ Pending:
 - shadcn/ui
 - Recharts
 - Lucide React
+- Express
+- MongoDB Node.js driver
 
 ## Frontend Setup
 
@@ -46,9 +51,68 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). The app redirects to `/dashboard`.
 
+If `NEXT_PUBLIC_API_BASE_URL` is set, the frontend loads `/api/dashboard` from the backend. If it is not set, the frontend keeps using local mock data.
+
+## Backend Setup
+
+```bash
+cd apps/backend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Open [http://localhost:3001/health](http://localhost:3001/health) to check the API.
+
+The dashboard endpoint is:
+
+```text
+GET http://localhost:3001/api/dashboard
+```
+
+## Northflank Deployment
+
+Use the root [Dockerfile](./Dockerfile) for the backend API service.
+
+Recommended Northflank settings:
+
+```text
+Build context: .
+Dockerfile path: Dockerfile
+Internal port: 3001
+Health check path: /health
+```
+
+Set these server-side environment variables in Northflank:
+
+```env
+PORT=3001
+CORS_ORIGIN=https://your-frontend-domain.example
+REPORTING_TIMEZONE=Asia/Jakarta
+MONGODB_URI=your-real-mongodb-uri
+MONGODB_DB_NAME=bai_farm
+MONGODB_USERS_COLLECTION=users
+MONGODB_USER_SIGNUP_DATE_FIELD=createdAt
+MONGODB_USER_LAST_ACTIVE_FIELD=lastActiveAt
+NORTHFLANK_API_TOKEN=your-real-northflank-token
+NORTHFLANK_PROJECT_ID=your-project-id
+NORTHFLANK_SERVICE_ID=your-service-id
+```
+
+Do not add those values to the repository. Keep them only in Northflank environment variables or a local ignored `.env`.
+
 ## Scripts
 
 Run these from `apps/frontend`:
+
+```bash
+npm run dev
+npm run lint
+npm run build
+npm run start
+```
+
+Run these from `apps/backend`:
 
 ```bash
 npm run dev
@@ -63,10 +127,34 @@ Frontend env example:
 
 ```env
 NEXT_PUBLIC_APP_NAME="Nortflank Monitoring Dashboard"
-# NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3001/api
 ```
 
 Do not put `MONGODB_URI`, `NORTHFLANK_API_TOKEN`, connection strings, API keys, or other secrets in the frontend. Those belong in backend-only environment files.
+
+Backend env example:
+
+```env
+PORT=3001
+CORS_ORIGIN=http://localhost:3000
+REPORTING_TIMEZONE=Asia/Jakarta
+MONGODB_URI=mongodb+srv://user:password@cluster.example.mongodb.net/?retryWrites=true&w=majority
+MONGODB_DB_NAME=bai_farm
+MONGODB_USERS_COLLECTION=users
+MONGODB_USER_SIGNUP_DATE_FIELD=createdAt
+MONGODB_USER_LAST_ACTIVE_FIELD=lastActiveAt
+NORTHFLANK_API_TOKEN=replace-with-server-token
+NORTHFLANK_PROJECT_ID=replace-with-project-id
+NORTHFLANK_SERVICE_ID=replace-with-service-id
+```
+
+Optional backend env:
+
+```env
+MONGODB_API_KEY_CLAIMS_COLLECTION=api_key_claims
+MONGODB_API_KEY_CLAIM_FIELD=apiKeyClaimedAt
+NORTHFLANK_TEAM_ID=replace-with-team-id
+```
 
 ## Project Structure
 
@@ -87,11 +175,24 @@ apps/frontend/
     dashboard.ts
   .env.example
   package.json
+
+apps/backend/
+  src/
+    services/
+      dashboard.ts
+      mongodb-dashboard.ts
+      northflank-dashboard.ts
+    config.ts
+    date-utils.ts
+    server.ts
+    types.ts
+  .env.example
+  package.json
 ```
 
-## Future Backend Contract
+## Backend Contract
 
-The frontend is prepared to consume a future backend response shaped like this:
+The frontend consumes the backend response shaped like this:
 
 ```ts
 interface DashboardData {
@@ -107,6 +208,12 @@ Backend phase should provide data from:
 - MongoDB database `bai_farm`, collection `users`
 - Northflank API for CPU, memory, and service status
 
+Current backend behavior:
+
+- Without `MONGODB_URI`, user counts return `0`, API key claims return `null`, and recent users returns `[]`.
+- Without Northflank env, CPU/RAM return `null`, service status returns `unknown`, and chart data returns `[]`.
+- API key claim totals are intentionally configurable because the issue does not define the final schema yet.
+
 References:
 
 - [Northflank API Documentation](https://northflank.com/docs/v1/api/introduction)
@@ -121,6 +228,14 @@ Before pushing frontend changes:
 
 ```bash
 cd apps/frontend
+npm run lint
+npm run build
+```
+
+Before pushing backend changes:
+
+```bash
+cd apps/backend
 npm run lint
 npm run build
 ```
